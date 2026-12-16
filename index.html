@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>WartungsProfi — Kundenverwaltung &amp; Wartungsprotokolle</title>
+    <meta name="description" content="Mobile Wartungs- und Kundenverwaltungs-App für Android und Desktop mit individuellen Austauscherinnerungen, Fotodokumentation, Offline-Synchronisation und PDF-Protokollexport." />
+    <meta property="og:title" content="WartungsProfi — Kundenverwaltung &amp; Wartungsprotokolle" />
+    <meta property="og:description" content="Kunden verwalten, Wartungsnotizen &amp; Fotos dokumentieren, automatische Austauscherinnerungen setzen, offline synchronisieren und PDF-Protokolle exportieren." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0F4C5C" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="WartungsApp" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#F4F6F8] text-slate-900 antialiased selection:bg-[#0F4C5C]/15 selection:text-[#0F4C5C]">
+    <div id="root">
+      <div style="min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:#F4F6F8;color:#0F172A;">
+        <div style="max-width:360px;width:100%;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:24px;text-align:center;">
+          <div style="font-weight:700;font-size:18px;color:#0F4C5C;">WartungsProfi</div>
+          <p id="wp-boot-status" style="margin:8px 0 0;font-size:14px;color:#475569;">App wird geladen…</p>
+          <div id="wp-boot-recovery" style="display:none;margin-top:16px;">
+            <p style="font-size:13px;color:#64748B;margin:0 0 12px;">Die App konnte nicht vollständig geladen werden (z. B. fehlende Netzwerkverbindung oder abgelaufene Sitzung).</p>
+            <button onclick="window.location.reload()" style="width:100%;min-height:44px;border:none;border-radius:12px;background:#0F4C5C;color:#FFFFFF;font-weight:600;font-size:14px;cursor:pointer;margin-bottom:8px;">Erneut laden</button>
+            <button onclick="(async()=>{try{if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()));}if('caches' in window){const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)));}}catch(e){}window.location.reload();})()" style="width:100%;min-height:44px;border:1px solid #CBD5E1;border-radius:12px;background:#FFFFFF;color:#334155;font-weight:600;font-size:14px;cursor:pointer;">Cache leeren &amp; neu laden</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      setTimeout(function () {
+        var el = document.getElementById('wp-boot-recovery');
+        var st = document.getElementById('wp-boot-status');
+        if (el) {
+          el.style.display = 'block';
+          if (st) st.textContent = 'Laden dauert ungewöhnlich lange';
+        }
+      }, 5000);
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

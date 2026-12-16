@@ -1,0 +1,6 @@
+{
+  "name": "WartungsProfi",
+  "description": "Mobile Wartungs- und Kundenverwaltungs-App für Android und Desktop mit individuellen Austauscherinnerungen, Fotodokumentation, Offline-Synchronisation und PDF-Protokollexport.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WartungsProfi</string>
+    <string name="title_activity_main">WartungsProfi</string>
+    <string name="package_name">de.wartungsprofi.app</string>
+    <string name="custom_url_scheme">de.wartungsprofi.app</string>
+</resources>
