@@ -8,6 +8,7 @@ import {
   Clock,
 } from 'lucide-react';
 import type { Customer } from '../types';
+import type { AppNotificationStatus } from '../lib/notifications';
 import {
   addDaysISO,
   formatGermanDate,
@@ -17,7 +18,7 @@ import {
 
 interface RemindersViewProps {
   customers: Customer[];
-  notificationPermission: NotificationPermission | 'unsupported';
+  notificationPermission: AppNotificationStatus;
   onRequestNotifications: () => Promise<void>;
   onSelectCustomer: (customerId: string) => void;
   onUpdateCustomer: (customer: Customer) => Promise<void>;

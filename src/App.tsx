@@ -26,8 +26,14 @@ import { performSync } from './lib/sync';
 import {
   formatGermanDate,
   getCustomerReminderStatus,
-  getTodayISO,
 } from './lib/reminders';
+import {
+  type AppNotificationStatus,
+  getNotificationStatus,
+  requestNotificationPermission,
+  sendTestNotification,
+  syncScheduledNotifications,
+} from './lib/notifications';
 import { exportMaintenanceReportPDF } from './lib/pdfExport';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -70,13 +76,8 @@ export default function App() {
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const [notificationPermission, setNotificationPermission] = useState<
-    NotificationPermission | 'unsupported'
-  >(() =>
-    typeof window !== 'undefined' && 'Notification' in window
-      ? Notification.permission
-      : 'unsupported'
-  );
+  const [notificationPermission, setNotificationPermission] =
+    useState<AppNotificationStatus>('default');
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -168,43 +169,35 @@ export default function App() {
     }).length;
   }, [customers]);
 
-  // Automatic Notification API trigger once per day when due items exist
+  // Check native Android or Web notification permission on mount
   useEffect(() => {
-    if (
-      notificationPermission !== 'granted' ||
-      urgentCustomers.length === 0 ||
-      typeof window === 'undefined'
-    ) {
-      return;
-    }
-    const todayKey = `wp_notified_${getTodayISO()}`;
-    if (localStorage.getItem(todayKey)) return;
+    getNotificationStatus().then(setNotificationPermission);
+  }, []);
 
-    const first = urgentCustomers[0];
-    const extra = urgentCustomers.length > 1 ? ` (+${urgentCustomers.length - 1} weitere)` : '';
-    try {
-      new Notification('WartungsProfi: Austausch fällig', {
-        body: `${first.company || first.name}: ${
-          first.replacementParts || 'Wartung & Prüfung fällig'
-        }${extra}`,
-        icon: '/pwa-192x192.png',
-      });
-      localStorage.setItem(todayKey, '1');
-    } catch {
-      // Notification constructor may be restricted in some environments
-    }
-  }, [notificationPermission, urgentCustomers]);
+  // Schedule native Android LocalNotifications or trigger Web/PWA daily reminder
+  useEffect(() => {
+    if (notificationPermission !== 'granted') return;
+    syncScheduledNotifications(customers, urgentCustomers);
+  }, [notificationPermission, customers, urgentCustomers]);
 
   const handleRequestNotifications = async () => {
-    if (typeof window === 'undefined' || !('Notification' in window)) {
-      setNotificationPermission('unsupported');
-      return;
+    const result = await requestNotificationPermission();
+    setNotificationPermission(result.status);
+    if (result.status === 'granted') {
+      await syncScheduledNotifications(customers, urgentCustomers);
+      showToast('Push-Erinnerungen aktiviert');
+    } else if (result.reason) {
+      showToast(result.reason);
     }
-    const perm = await Notification.requestPermission();
-    setNotificationPermission(perm);
-    if (perm === 'granted') {
-      showToast('Erinnerungs-Benachrichtigungen aktiviert');
-    }
+  };
+
+  const handleSendTestNotification = async () => {
+    const ok = await sendTestNotification();
+    showToast(
+      ok
+        ? 'Test-Erinnerung gesendet'
+        : 'Test-Erinnerung konnte nicht gesendet werden'
+    );
   };
 
   const handleChangeTechnicianName = (name: string) => {
@@ -514,6 +507,7 @@ export default function App() {
             onChangeTechnicianName={handleChangeTechnicianName}
             notificationPermission={notificationPermission}
             onRequestNotifications={handleRequestNotifications}
+            onSendTestNotification={handleSendTestNotification}
             customers={customers}
             logs={logs}
           />
